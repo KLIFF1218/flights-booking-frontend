@@ -330,6 +330,7 @@ export default function BookingPage() {
       return;
     }
 
+    const currentBooking = booking;
     let cancelled = false;
 
     async function loadBooking() {
@@ -337,9 +338,9 @@ export default function BookingPage() {
       setLoadError(null);
 
       try {
-        const snapshotSearchId = booking.snapshot.searchId;
+        const snapshotSearchId = currentBooking.snapshot.searchId;
         const snapshotOfferId =
-          booking.snapshot.offerId ?? booking.snapshot.offer?.id;
+          currentBooking.snapshot.offerId ?? currentBooking.snapshot.offer?.id;
         const sessionContext = restoreBookingSearchContext(bookingId);
         const storeContext = useBookingStore.getState();
 
@@ -354,7 +355,7 @@ export default function BookingPage() {
           });
         }
 
-        const offer = booking.snapshot.offer;
+        const offer = currentBooking.snapshot.offer;
         const travelerPricings = offer?.travelerPricings ?? [];
 
         if (!travelerPricings.length) {
@@ -397,10 +398,10 @@ export default function BookingPage() {
           confirmed ?? draft,
         );
 
-        if (booking.travelers?.length) {
+        if (currentBooking.travelers?.length) {
           travelersWithDraft = mergeApiTravelersIntoFormSlots(
             travelersWithDraft,
-            booking.travelers,
+            currentBooking.travelers,
           );
         }
 
@@ -428,8 +429,8 @@ export default function BookingPage() {
         reset({ travelers: travelersWithDraft });
         setTravelers(travelersWithDraft);
 
-        const mappedFlight = mapBookingToFlight(booking, bookingId);
-        const pricingState = mapBookingToPricing(booking);
+        const mappedFlight = mapBookingToFlight(currentBooking, bookingId);
+        const pricingState = mapBookingToPricing(currentBooking);
 
         if (cancelled) return;
 
