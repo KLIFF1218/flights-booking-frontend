@@ -263,7 +263,13 @@
     "verifyEmailFailed": "Не удалось подтвердить email. Возможно, ссылка устарела.",
     "verifyEmailMissingToken": "Токен подтверждения отсутствует.",
     "verifyEmailGoToSignIn": "Перейти ко входу",
-    "verifyEmailAccountSettings": "Настройки аккаунта"
+    "verifyEmailAccountSettings": "Настройки аккаунта",
+    "resetPasswordTitle": "Новый пароль",
+    "resetPasswordSubtitle": "Задайте новый пароль для аккаунта.",
+    "resetPasswordSubmit": "Сохранить пароль",
+    "resetPasswordSuccess": "Пароль обновлён. Войдите с новым паролем.",
+    "resetPasswordFailed": "Не удалось сменить пароль. Возможно, ссылка устарела.",
+    "resetPasswordMissingToken": "Токен сброса пароля отсутствует."
   },
   "booking": {
     "travelerDetails": "Данные пассажиров",
