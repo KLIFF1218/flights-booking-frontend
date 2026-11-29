@@ -102,7 +102,6 @@ export function PaymentCanceledView({ transactionId }: Props) {
               type="button"
               className={styles.primaryBigButton}
               onClick={() => router.push(getBookingPaymentPath(bookingId))}
-              disabled={isLoading}
             >
               {t("continuePayment")}
             </button>
