@@ -251,7 +251,13 @@
     "verifyEmailFailed": "Verification failed. The link may have expired.",
     "verifyEmailMissingToken": "Verification token is missing.",
     "verifyEmailGoToSignIn": "Go to sign in",
-    "verifyEmailAccountSettings": "Account settings"
+    "verifyEmailAccountSettings": "Account settings",
+    "resetPasswordTitle": "Reset password",
+    "resetPasswordSubtitle": "Choose a new password for your account.",
+    "resetPasswordSubmit": "Save new password",
+    "resetPasswordSuccess": "Password updated. You can sign in with the new password.",
+    "resetPasswordFailed": "Password reset failed. The link may have expired.",
+    "resetPasswordMissingToken": "Reset token is missing."
   },
   "booking": {
     "travelerDetails": "Traveler details",
