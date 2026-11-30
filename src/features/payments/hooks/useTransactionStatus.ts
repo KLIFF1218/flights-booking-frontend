@@ -31,7 +31,7 @@ export function useTransactionStatus(
   return {
     transaction: query.data ?? null,
     loading: query.isLoading,
-    error: query.error instanceof Error ? query.error : null,
+    error: enabled && query.error instanceof Error ? query.error : null,
     refetch: query.refetch,
     isFetching: query.isFetching,
   };
