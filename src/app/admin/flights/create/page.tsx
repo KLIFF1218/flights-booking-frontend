@@ -10,8 +10,7 @@ import {
 } from "@/features/flights/api/admin-flights.api";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { useRouter } from "next/navigation";
-
+import { useRouter } from "@/i18n/navigation";
 function parsePositivePrice(value: string): number | null {
   if (value.trim() === "") return null;
   const n = Number(value);
@@ -65,11 +64,15 @@ export default function CreateFlightPage() {
       const first = parsePositivePrice(formData.firstPrice);
 
       if (economy == null || premiumEconomy == null || business == null) {
-        return setError("Enter valid adult prices for Economy, Premium Economy, and Business");
+        return setError(
+          "Enter valid adult prices for Economy, Premium Economy, and Business",
+        );
       }
 
       if (selectedTemplate.supportsFirstClass && first == null) {
-        return setError("Enter a valid First class adult price for this airline");
+        return setError(
+          "Enter a valid First class adult price for this airline",
+        );
       }
 
       setLoading(true);

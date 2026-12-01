@@ -15,7 +15,8 @@ export function useTransactionStatus(
   const isAuthorized = useAuthStore((state) => state.isAuthorized);
 
   const enabled =
-    options.enabled ?? (authChecked && isAuthorized && Boolean(transactionId));
+    Boolean(transactionId) &&
+    (options.enabled ?? (authChecked && isAuthorized));
 
   const query = useQuery({
     queryKey: [...TRANSACTION_STATUS_QUERY_KEY, transactionId],
@@ -30,7 +31,7 @@ export function useTransactionStatus(
   return {
     transaction: query.data ?? null,
     loading: query.isLoading,
-    error: query.error instanceof Error ? query.error : null,
+    error: enabled && query.error instanceof Error ? query.error : null,
     refetch: query.refetch,
     isFetching: query.isFetching,
   };

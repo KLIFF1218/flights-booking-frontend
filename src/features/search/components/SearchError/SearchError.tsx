@@ -23,7 +23,9 @@ export function SearchError({
   return (
     <section className={styles.wrapper}>
       <div className={styles.card}>
-        <div className={styles.icon}>✈️</div>
+        <div className={styles.icon} aria-hidden>
+          ✈️
+        </div>
 
         <h2 className={styles.title}>{title ?? t("title")}</h2>
         <p className={styles.description}>{description ?? t("description")}</p>

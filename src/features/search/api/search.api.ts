@@ -76,18 +76,7 @@ export function extractCursorFromLink(link: string | null): string | null {
   }
 }
 
-export function isSearchSessionExpiredError(error: unknown): boolean {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-
-  const message = error.message.toLowerCase();
-  return (
-    message.includes("404") ||
-    message.includes("search expired") ||
-    message.includes("not found")
-  );
-}
+export { isSearchSessionExpiredError } from "@/features/booking/lib/booking-search-errors";
 
 export async function createFlightSearch(
   search: ParsedFlightSearchParams,

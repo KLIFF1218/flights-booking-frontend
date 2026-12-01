@@ -24,8 +24,8 @@ export class SearchResultsErrorBoundary extends Component<Props, State> {
   }
 
   private handleReset = () => {
-    this.setState({ error: null });
     this.props.onReset();
+    this.setState({ error: null });
   };
 
   render() {
