@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { useRouter } from "next/navigation";
 import { loadCurrentUser } from "@/features/auth/api/auth.api";
 import { useAuthStore } from "@/lib/auth-store";
 import {
