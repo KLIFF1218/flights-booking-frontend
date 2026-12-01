@@ -1,5 +1,4 @@
 import { apiFetch } from "@/shared/api/apiClient";
-import { isSearchSessionExpiredError } from "@/features/booking/lib/booking-search-errors";
 import type { FlightCardResponse } from "@/shared/types/search-response";
 import type { ParsedFlightSearchParams } from "@/features/search/utils/search-params";
 import type {
