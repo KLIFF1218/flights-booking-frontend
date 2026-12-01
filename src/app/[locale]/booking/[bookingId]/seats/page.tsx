@@ -16,7 +16,13 @@ import {
   type SeatMapSegment,
   type SeatSelection,
 } from "@/features/booking/api/booking.api";
-import { loadBookingTravelersConfirmed, loadBookingPricing, loadBookingFlight, saveBookingFlight, saveBookingPricing } from "@/features/booking/lib/booking-travelers-draft";
+import {
+  loadBookingTravelersConfirmed,
+  loadBookingPricing,
+  loadBookingFlight,
+  saveBookingFlight,
+  saveBookingPricing,
+} from "@/features/booking/lib/booking-travelers-draft";
 import { SeatMapGrid } from "@/features/booking/components/SeatMapGrid/SeatMapGrid";
 import { SeatMapLegend } from "@/features/booking/components/SeatMapLegend/SeatMapLegend";
 import { useParams } from "next/navigation";
@@ -116,7 +122,9 @@ function isTravelerFullyAssigned(
   seatMaps: SeatMapSegment[],
   assignedSeats: AssignedSeats,
 ) {
-  return seatMaps.every((map) => Boolean(assignedSeats[travelerId]?.[map.segmentId]));
+  return seatMaps.every((map) =>
+    Boolean(assignedSeats[travelerId]?.[map.segmentId]),
+  );
 }
 
 export default function SeatsPage() {
@@ -139,7 +147,11 @@ export default function SeatsPage() {
   const searchCurrency = useSearchCurrency();
   const pricingCurrency = toCurrencyCode(pricing?.currency ?? searchCurrency);
 
-  const { isRouting, inactiveReason, booking: guardBooking } = useBookingStatusGuard(bookingId, "seats");
+  const {
+    isRouting,
+    inactiveReason,
+    booking: guardBooking,
+  } = useBookingStatusGuard(bookingId, "seats");
   const {
     countdown: bookingCountdown,
     isExpired: bookingExpired,
@@ -205,8 +217,7 @@ export default function SeatsPage() {
         const booking = guardBooking;
         if (cancelled) return;
 
-        const travelerPricings =
-          booking.snapshot.offer?.travelerPricings ?? [];
+        const travelerPricings = booking.snapshot.offer?.travelerPricings ?? [];
 
         if (booking.travelers?.length && travelerPricings.length) {
           const slots = travelerPricings.map((traveler) =>
@@ -336,10 +347,7 @@ export default function SeatsPage() {
 
   const applyPricingQuote = useCallback(
     (response: Awaited<ReturnType<typeof fetchFlightPricing>>) => {
-      const nextPricing = mapPricingResponseToState(
-        response,
-        pricingCurrency,
-      );
+      const nextPricing = mapPricingResponseToState(response, pricingCurrency);
       const nextFlight = mapPricingResponseToFlight(response, pricingCurrency);
 
       setPricing(nextPricing);
@@ -431,7 +439,10 @@ export default function SeatsPage() {
     }
 
     currencySyncDoneRef.current = true;
-    const targetCurrency = currencyForPaymentProvider(paymentProvider, currentCurrency);
+    const targetCurrency = currencyForPaymentProvider(
+      paymentProvider,
+      currentCurrency,
+    );
 
     if (targetCurrency !== searchCurrency) {
       setCurrency(targetCurrency);
@@ -458,6 +469,7 @@ export default function SeatsPage() {
   }, [
     applyPricingQuote,
     assignedSeats,
+    bookingId,
     handlePricingError,
     isHydratingPricing,
     offerId,
@@ -472,7 +484,11 @@ export default function SeatsPage() {
 
   const recalculatePrice = useCallback(
     async (nextAssignedSeats: AssignedSeats, maps: SeatMapSegment[]) => {
-      const seatsPayload = buildSeatsPayload(travelers, maps, nextAssignedSeats);
+      const seatsPayload = buildSeatsPayload(
+        travelers,
+        maps,
+        nextAssignedSeats,
+      );
 
       if (!seatsPayload.length) {
         return;
@@ -507,12 +523,25 @@ export default function SeatsPage() {
         }
       }
     },
-    [travelers, searchId, offerId, bookingId, applyPricingQuote, searchCurrency, handlePricingError],
+    [
+      travelers,
+      searchId,
+      offerId,
+      bookingId,
+      applyPricingQuote,
+      searchCurrency,
+      handlePricingError,
+    ],
   );
 
   const handlePaymentProviderChange = useCallback(
     async (provider: PaymentProviderCode) => {
-      if (!searchId || !offerId || provider === paymentProvider || isRecalculating) {
+      if (
+        !searchId ||
+        !offerId ||
+        provider === paymentProvider ||
+        isRecalculating
+      ) {
         return;
       }
 
@@ -523,7 +552,11 @@ export default function SeatsPage() {
         setCurrency(nextCurrency);
       }
 
-      const seatsPayload = buildSeatsPayload(travelers, seatMaps, assignedSeats);
+      const seatsPayload = buildSeatsPayload(
+        travelers,
+        seatMaps,
+        assignedSeats,
+      );
 
       try {
         setIsRecalculating(true);
@@ -558,7 +591,10 @@ export default function SeatsPage() {
     ],
   );
 
-  function handleSeatSelect(cell: Extract<SeatMapGridCell, { type: "SEAT" }>, segmentId: string) {
+  function handleSeatSelect(
+    cell: Extract<SeatMapGridCell, { type: "SEAT" }>,
+    segmentId: string,
+  ) {
     const traveler = travelers[activeTravelerIndex];
     if (!traveler || isLapInfant(traveler)) return;
 
@@ -592,9 +628,7 @@ export default function SeatsPage() {
 
   async function handleBooking() {
     if (!bookingId || !searchId || !offerId) {
-      setBookingError(
-        t("couldNotRestoreSearch"),
-      );
+      setBookingError(t("couldNotRestoreSearch"));
       return;
     }
 
@@ -632,9 +666,7 @@ export default function SeatsPage() {
       window.location.href = payment.paymentRedirectUrl;
     } catch (error) {
       setBookingError(
-        error instanceof Error
-          ? error.message
-          : t("couldNotProceedPayment"),
+        error instanceof Error ? error.message : t("couldNotProceedPayment"),
       );
     } finally {
       setIsBooking(false);
@@ -676,7 +708,8 @@ export default function SeatsPage() {
     return result;
   }, [assignedSeats, seatMaps, travelers]);
 
-  const resolvedInactiveReason = inactiveReason ?? (bookingExpired ? "expired" : null);
+  const resolvedInactiveReason =
+    inactiveReason ?? (bookingExpired ? "expired" : null);
 
   if (isRouting || isHydratingTravelers) {
     return (
@@ -736,7 +769,8 @@ export default function SeatsPage() {
                     type="button"
                     onClick={() => {
                       if (lapInfant) return;
-                      const seatableIndex = seatableTravelerIndexes.indexOf(index);
+                      const seatableIndex =
+                        seatableTravelerIndexes.indexOf(index);
                       if (seatableIndex >= 0) {
                         setActiveSeatableIndex(seatableIndex);
                       }
@@ -808,7 +842,9 @@ export default function SeatsPage() {
             <p className="text-sm text-red-600">{bookingError}</p>
           )}
           {isRecalculating && (
-            <div className="text-sm text-gray-500 sr-only">{t("recalculatingPrice")}</div>
+            <div className="text-sm text-gray-500 sr-only">
+              {t("recalculatingPrice")}
+            </div>
           )}
 
           <SeatMapLegend />
@@ -826,8 +862,12 @@ export default function SeatsPage() {
 
           <p className="text-gray-600">
             {t("selectSeatsIntro", { count: seatableTravelerIndexes.length })}
-            {lapInfantCount > 0 ? t("lapInfantSuffix", { count: lapInfantCount }) : ""}
-            {seatMaps.length > 1 ? t("acrossSegments", { count: seatMaps.length }) : ""}
+            {lapInfantCount > 0
+              ? t("lapInfantSuffix", { count: lapInfantCount })
+              : ""}
+            {seatMaps.length > 1
+              ? t("acrossSegments", { count: seatMaps.length })
+              : ""}
           </p>
 
           {travelers[activeTravelerIndex] ? (
@@ -842,40 +882,51 @@ export default function SeatsPage() {
           ) : null}
         </div>
 
-          {isSeatMapsLoading && (
-            <p className="text-sm text-gray-500 mt-4">{t("loadingSeatMap")}</p>
+        {isSeatMapsLoading && (
+          <p className="text-sm text-gray-500 mt-4">{t("loadingSeatMap")}</p>
+        )}
+
+        {!isSeatMapsLoading && searchSessionExpired && (
+          <div
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
+            {t("searchSessionExpired")}
+          </div>
+        )}
+
+        {!isSeatMapsLoading && seatMapLoadError && (
+          <div
+            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            role="alert"
+          >
+            {seatMapLoadError}
+          </div>
+        )}
+
+        {!isSeatMapsLoading &&
+          seatMapUnavailable &&
+          !searchSessionExpired &&
+          !seatMapLoadError && (
+            <p className="text-sm text-gray-600 mt-4">
+              {t("seatMapUnavailable")}
+            </p>
           )}
 
-          {!isSeatMapsLoading && searchSessionExpired && (
-            <div
-              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-              role="alert"
-            >
-              {t("searchSessionExpired")}
-            </div>
-          )}
-
-          {!isSeatMapsLoading && seatMapLoadError && (
-            <div
-              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
-              role="alert"
-            >
-              {seatMapLoadError}
-            </div>
-          )}
-
-          {!isSeatMapsLoading && seatMapUnavailable && !searchSessionExpired && !seatMapLoadError && (
-            <p className="text-sm text-gray-600 mt-4">{t("seatMapUnavailable")}</p>
-          )}
-
-          {seatMaps.map((map, mapIndex) => (
+        {seatMaps.map((map, mapIndex) => (
           <div
             key={map.segmentId}
             className="bg-white rounded-lg shadow-md border p-8 overflow-x-auto"
           >
             <div className="mb-4">
               <h2 className="text-lg font-semibold">
-                {getSeatMapSegmentLabel(map, mapIndex, flight, seatMaps.length, t)}
+                {getSeatMapSegmentLabel(
+                  map,
+                  mapIndex,
+                  flight,
+                  seatMaps.length,
+                  t,
+                )}
               </h2>
               <p className="text-sm text-gray-500">
                 {t("segmentMeta", {
@@ -916,19 +967,26 @@ export default function SeatsPage() {
                     <div className="font-medium text-gray-800">
                       {traveler.firstName} {traveler.lastName}
                     </div>
-                    {Object.entries(travelerSeats).map(([segmentId, seatNumber]) => (
-                      <div
-                        key={`${traveler.id}-${segmentId}`}
-                        className="flex justify-between items-center text-sm"
-                      >
-                        <span className="text-gray-600">
-                          {getSeatMapSegmentLabelById(segmentId, seatMaps, flight, t)}
-                        </span>
-                        <span className="font-semibold text-green-700 bg-white px-3 py-1 rounded-full">
-                          {t("seatLabel", { seat: seatNumber })}
-                        </span>
-                      </div>
-                    ))}
+                    {Object.entries(travelerSeats).map(
+                      ([segmentId, seatNumber]) => (
+                        <div
+                          key={`${traveler.id}-${segmentId}`}
+                          className="flex justify-between items-center text-sm"
+                        >
+                          <span className="text-gray-600">
+                            {getSeatMapSegmentLabelById(
+                              segmentId,
+                              seatMaps,
+                              flight,
+                              t,
+                            )}
+                          </span>
+                          <span className="font-semibold text-green-700 bg-white px-3 py-1 rounded-full">
+                            {t("seatLabel", { seat: seatNumber })}
+                          </span>
+                        </div>
+                      ),
+                    )}
                   </div>
                 );
               })}
