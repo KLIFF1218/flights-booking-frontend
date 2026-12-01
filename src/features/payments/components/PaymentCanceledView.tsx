@@ -19,7 +19,6 @@ export function PaymentCanceledView({ transactionId }: Props) {
   const tCanceled = useTranslations("payment.canceled");
   const { isChecking, isReady } = useRequireAuth();
   const [bookingId, setBookingId] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (!isReady) {
@@ -28,7 +27,6 @@ export function PaymentCanceledView({ transactionId }: Props) {
 
     if (!transactionId) {
       setBookingId(null);
-      setIsLoading(false);
       return;
     }
 
@@ -37,6 +35,7 @@ export function PaymentCanceledView({ transactionId }: Props) {
     async function loadTransaction() {
       try {
         const transaction = await fetchTransactionStatus(transactionId);
+
         if (!cancelled) {
           setBookingId(
             transaction.bookingId || transaction.booking?.id || null,
@@ -45,10 +44,6 @@ export function PaymentCanceledView({ transactionId }: Props) {
       } catch {
         if (!cancelled) {
           setBookingId(null);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
         }
       }
     }
